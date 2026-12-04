@@ -25,7 +25,7 @@ jobs:
       - name: Ekstrak proyek Android
         run: |
           mkdir proyek
-          unzip -q "Petualangan_Pintar_Anak_Android_Offline_Ok.zip" -d proyek
+          unzip -q "Petualangan_Pintar_Anak_Android_Suara.zip" -d proyek
 
       - name: Cari folder proyek Android
         run: |
