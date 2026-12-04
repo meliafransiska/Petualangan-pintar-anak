@@ -1,0 +1,50 @@
+
+name: Build APK Android
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '*.zip'
+      - '.github/workflows/main.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v4
+
+      - name: Siapkan Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Ekstrak proyek Android
+        run: |
+          mkdir proyek
+          unzip -q "Petualangan_Pintar_Anak_Android_Offline_Project (1).zip" -d proyek
+
+      - name: Cari Gradle Wrapper
+        run: |
+          WRAPPER=$(find proyek -name gradlew -type f | head -n 1)
+          if [ -z "$WRAPPER" ]; then
+            echo "Gradle Wrapper tidak ditemukan."
+            exit 1
+          fi
+          chmod +x "$WRAPPER"
+          echo "GRADLE_DIR=$(dirname "$WRAPPER")" >> "$GITHUB_ENV"
+
+      - name: Bangun APK
+        run: |
+          cd "$GRADLE_DIR"
+          ./gradlew assembleDebug
+
+      - name: Simpan APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Petualangan-Pintar-Anak-APK
+          path: proyek/**/build/outputs/apk/debug/*.apk
+          
